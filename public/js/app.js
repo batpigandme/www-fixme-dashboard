@@ -221,12 +221,6 @@
 		dom.next.addEventListener( 'click', function onNext() {
 			movePage( 1 );
 		});
-		document.addEventListener( 'keydown', function onKey( e ) {
-			if ( e.key === '/' && !/^(?:input|select|textarea)$/i.test( e.target.tagName ) ) {
-				e.preventDefault();
-				dom.search.focus();
-			}
-		});
 	}
 
 	/**
