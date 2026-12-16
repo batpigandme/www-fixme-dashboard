@@ -546,6 +546,11 @@ code.text {
 	font-size: 0.85rem;
 }
 
+/* Underline a link within a sentence, as its color alone does not distinguish it from the surrounding text: */
+.context p a {
+	text-decoration: underline;
+}
+
 .context code {
 	display: inline-block;
 	min-width: 100%;
