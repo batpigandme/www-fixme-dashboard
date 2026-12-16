@@ -394,6 +394,11 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	list-style: none;
 }
 
+/* The list only receives focus from a script, after a page change, and an outline around the whole list would mark nothing more than the start of the page: */
+.annotations:focus {
+	outline: none;
+}
+
 .annotation {
 	display: grid;
 	grid-template-columns: 5.5rem minmax(0, 1fr) auto;

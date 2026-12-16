@@ -146,6 +146,11 @@
 	function movePage( delta ) {
 		state.page += delta;
 		update();
+
+		// Move focus to the start of the new page, as the pressed button is left at the bottom of the page, and is disabled on the first and last pages:
+		dom.list.focus({
+			'preventScroll': true
+		});
 		window.scrollTo( 0, 0 );
 	}
 
