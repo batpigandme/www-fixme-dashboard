@@ -1,0 +1,344 @@
+/**
+* @license Apache-2.0
+*
+* Copyright (c) 2026 The Stdlib Authors.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*    http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+
+/**
+* Dropdown menus which replace the native menus of select elements, so that their styling and behavior are consistent across browsers.
+*
+* ## Notes
+*
+* -   Each select inside `.dropdown` stays in sync as the source of truth: picking an option updates its value and dispatches a `change` event.
+* -   The `.dropdown` wrappers live in HTML so layout does not shift before this script runs.
+* -   After changing a select's value or options in code, call `ns.refreshDropdowns()`.
+*/
+(function mainWrapper() {
+	'use strict';
+
+	// VARIABLES //
+
+	var TYPEAHEAD_DELAY;
+	var dropdowns;
+	var ns;
+
+	ns = window.stdlibAnnotations;
+	TYPEAHEAD_DELAY = 500; // milliseconds
+	dropdowns = [];
+
+
+	// FUNCTIONS //
+
+	/**
+	* Creates the arrow shown in a dropdown's button.
+	*
+	* @private
+	* @returns {Element} SVG element
+	*/
+	function createCaret() {
+		var svg;
+		var use;
+
+		svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+		svg.setAttribute( 'aria-hidden', 'true' );
+		svg.setAttribute( 'class', 'caret' );
+		use = document.createElementNS( 'http://www.w3.org/2000/svg', 'use' );
+		use.setAttribute( 'href', '#icon-caret' );
+		svg.appendChild( use );
+		return svg;
+	}
+
+	/**
+	* Renders a dropdown's button and options from its select element.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	*/
+	function render( dd ) {
+		var select;
+		var opt;
+		var li;
+		var i;
+
+		select = dd.select;
+		opt = select.options[ select.selectedIndex ];
+		dd.wrapper.hidden = select.hidden;
+
+		dd.button.innerHTML = '';
+		dd.button.appendChild( ns.createEl( 'span', 'dropdown-label', opt.text ) );
+		dd.button.appendChild( createCaret() );
+		dd.button.setAttribute( 'aria-label', select.getAttribute( 'aria-label' ) + ': ' + opt.text );
+
+		dd.list.innerHTML = '';
+		for ( i = 0; i < select.options.length; i++ ) {
+			opt = select.options[ i ];
+			li = ns.createEl( 'li', 'dropdown-option' );
+			li.id = dd.list.id + '-' + i;
+			li.setAttribute( 'role', 'option' );
+			li.setAttribute( 'data-index', String( i ) );
+			li.setAttribute( 'aria-selected', String( i === select.selectedIndex ) );
+			li.textContent = opt.text;
+			dd.list.appendChild( li );
+		}
+	}
+
+	/**
+	* Highlights the option which keyboard actions apply to.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {number} idx - option index
+	*/
+	function setActive( dd, idx ) {
+		var items;
+		var i;
+
+		items = dd.list.children;
+		idx = Math.max( 0, Math.min( items.length-1, idx ) );
+		for ( i = 0; i < items.length; i++ ) {
+			items[ i ].classList.toggle( 'active', i === idx );
+		}
+		dd.active = idx;
+		dd.list.setAttribute( 'aria-activedescendant', items[ idx ].id );
+		items[ idx ].scrollIntoView({
+			'block': 'nearest'
+		});
+	}
+
+	/**
+	* Opens a dropdown.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	*/
+	function open( dd ) {
+		dd.list.hidden = false;
+		dd.button.setAttribute( 'aria-expanded', 'true' );
+		dd.list.focus();
+		setActive( dd, dd.select.selectedIndex );
+	}
+
+	/**
+	* Closes a dropdown.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {boolean} restoreFocus - boolean indicating whether to move focus back to the button
+	*/
+	function close( dd, restoreFocus ) {
+		dd.list.hidden = true;
+		dd.button.setAttribute( 'aria-expanded', 'false' );
+		if ( restoreFocus ) {
+			dd.button.focus();
+		}
+	}
+
+	/**
+	* Chooses an option and closes a dropdown.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {number} idx - option index
+	* @param {boolean} restoreFocus - boolean indicating whether to move focus back to the button
+	*/
+	function choose( dd, idx, restoreFocus ) {
+		if ( idx !== dd.select.selectedIndex ) {
+			dd.select.selectedIndex = idx;
+			dd.select.dispatchEvent( new Event( 'change' ) );
+		}
+		render( dd );
+		close( dd, restoreFocus );
+	}
+
+	/**
+	* Highlights the next option whose text starts with the characters typed in quick succession.
+	*
+	* ## Notes
+	*
+	* -   Matching ignores a leading `@stdlib/`, so that typing a package name finds its area (e.g., `st` finds `@stdlib/stats`).
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {string} ch - typed character
+	*/
+	function typeahead( dd, ch ) {
+		var options;
+		var start;
+		var text;
+		var idx;
+		var i;
+
+		clearTimeout( dd.timer );
+		dd.timer = setTimeout( function onTimeout() {
+			dd.query = '';
+		}, TYPEAHEAD_DELAY );
+		dd.query += ch.toLowerCase();
+
+		// Search from the active option when continuing a query, and from the next option when starting one, so that repeatedly typing a letter cycles through matching options:
+		options = dd.select.options;
+		start = ( dd.query.length === 1 ) ? dd.active+1 : dd.active;
+		for ( i = 0; i < options.length; i++ ) {
+			idx = ( start+i ) % options.length;
+			text = options[ idx ].text.toLowerCase().replace( /^@stdlib\//, '' );
+			if ( text.indexOf( dd.query ) === 0 ) {
+				setActive( dd, idx );
+				return;
+			}
+		}
+	}
+
+	/**
+	* Handles key presses on a dropdown's button.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {KeyboardEvent} e - event object
+	*/
+	function onButtonKey( dd, e ) {
+		if ( e.key === 'ArrowDown' || e.key === 'ArrowUp' ) {
+			e.preventDefault();
+			open( dd );
+		}
+	}
+
+	/**
+	* Handles key presses on a dropdown's open list box.
+	*
+	* @private
+	* @param {Object} dd - dropdown
+	* @param {KeyboardEvent} e - event object
+	*/
+	function onListKey( dd, e ) {
+		var key;
+
+		key = e.key;
+		if ( key === 'ArrowDown' ) {
+			setActive( dd, dd.active+1 );
+		} else if ( key === 'ArrowUp' ) {
+			setActive( dd, dd.active-1 );
+		} else if ( key === 'Home' ) {
+			setActive( dd, 0 );
+		} else if ( key === 'End' ) {
+			setActive( dd, dd.list.children.length-1 );
+		} else if ( key === 'Enter' || key === ' ' ) {
+			choose( dd, dd.active, true );
+		} else if ( key === 'Escape' ) {
+			close( dd, true );
+		} else if ( key.length === 1 && !e.ctrlKey && !e.metaKey ) {
+			typeahead( dd, key );
+		} else {
+			return;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+	}
+
+	/**
+	* Replaces the native menu of a select element with a dropdown.
+	*
+	* @private
+	* @param {HTMLSelectElement} select - select element
+	* @returns {Object} dropdown
+	*/
+	function enhance( select ) {
+		var dd;
+
+		dd = {
+			'select': select,
+			'wrapper': select.parentNode,
+			'button': ns.createEl( 'button', 'dropdown-button' ),
+			'list': ns.createEl( 'ul', 'dropdown-list' ),
+			'active': 0,
+			'query': '',
+			'timer': null
+		};
+		dd.button.type = 'button';
+		dd.button.setAttribute( 'aria-haspopup', 'listbox' );
+		dd.button.setAttribute( 'aria-expanded', 'false' );
+		dd.list.id = select.id + '-list';
+		dd.list.hidden = true;
+		dd.list.tabIndex = -1;
+		dd.list.setAttribute( 'role', 'listbox' );
+		dd.list.setAttribute( 'aria-label', select.getAttribute( 'aria-label' ) );
+		dd.button.setAttribute( 'aria-controls', dd.list.id );
+
+		// Hide the select element, keeping it in the page, so that its value and events remain available:
+		dd.wrapper.classList.add( 'enhanced' );
+		dd.wrapper.appendChild( dd.button );
+		dd.wrapper.appendChild( dd.list );
+
+		// Keep focus in an open list box while pressing the button, as the list box losing focus would close the dropdown and the click would then reopen it:
+		dd.button.addEventListener( 'mousedown', function onPress( e ) {
+			e.preventDefault();
+		});
+
+		// Only move focus back to the button after keyboard actions, as browsers draw a focus ring on an element focused by a script, even after a mouse click:
+		dd.button.addEventListener( 'click', function onClick() {
+			if ( dd.list.hidden ) {
+				open( dd );
+			} else {
+				close( dd, false );
+			}
+		});
+		dd.button.addEventListener( 'keydown', onButtonKey.bind( null, dd ) );
+		dd.list.addEventListener( 'keydown', onListKey.bind( null, dd ) );
+		dd.list.addEventListener( 'click', function onChoose( e ) {
+			var li;
+
+			li = e.target.closest( '.dropdown-option' );
+			if ( li ) {
+				choose( dd, parseInt( li.getAttribute( 'data-index' ), 10 ), false );
+			}
+		});
+
+		// Close the dropdown when focus leaves the list box, such as when pressing Tab or clicking elsewhere on the page:
+		dd.list.addEventListener( 'focusout', function onFocusOut() {
+			close( dd, false );
+		});
+		render( dd );
+		return dd;
+	}
+
+	/**
+	* Updates every dropdown from its select element.
+	*
+	* @private
+	*/
+	function refreshDropdowns() {
+		dropdowns.forEach( render );
+	}
+
+
+	// EXPORTS //
+
+	ns.refreshDropdowns = refreshDropdowns;
+
+
+	// MAIN //
+
+	/**
+	* Replaces the native menus of select elements.
+	*
+	* @private
+	*/
+	function init() {
+		var selects;
+
+		selects = document.querySelectorAll( '.dropdown > select' );
+		dropdowns = Array.prototype.map.call( selects, enhance );
+	}
+
+	init();
+})();

@@ -1,0 +1,60 @@
+#/
+# @license Apache-2.0
+#
+# Copyright (c) 2026 The Stdlib Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#/
+
+# EditorConfig configuration file (see <http://editorconfig.org/>).
+
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.{js,js.txt}]
+indent_style = tab
+
+[*.{html,html.txt}]
+indent_style = tab
+tab_width = 2
+
+[*.{css,css.txt}]
+indent_style = tab
+
+[Makefile]
+indent_style = tab
+
+[*.{mk,mk.txt}]
+indent_style = tab
+
+[*.{json,json.txt}]
+indent_style = space
+indent_size = 2
+
+[*.{yml,yml.txt}]
+indent_style = space
+indent_size = 2
+
+[*.{md,md.txt}]
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[usage.txt]
+indent_style = space
+indent_size = 2

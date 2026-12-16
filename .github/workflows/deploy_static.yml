@@ -1,0 +1,167 @@
+#/
+# @license Apache-2.0
+#
+# Copyright (c) 2026 The Stdlib Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#/
+
+# Workflow name:
+name: deploy_static
+
+# Workflow triggers:
+on:
+  # Run on a daily schedule at 06:00 UTC:
+  schedule:
+    - cron: '0 6 * * *'
+
+  # Run on pushes targeting the main branch:
+  push:
+    branches:
+      - main
+
+  # Allow manually running this workflow from the Actions tab:
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued:
+# Note: Do NOT cancel in-progress runs as we want to allow production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+# Workflow jobs:
+jobs:
+  # Define a job for extracting annotations and uploading the static dashboard:
+  extract:
+    # Define a display name:
+    name: 'Extract annotations'
+
+    # Define the type of virtual host machine:
+    runs-on: ubuntu-latest
+
+    # Define the sequence of job steps...
+    steps:
+      # Checkout the dashboard repository:
+      - name: 'Checkout dashboard repository'
+        # Pin action to full length commit SHA
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # Specify whether to remove untracked files before checking out the repository:
+          clean: true
+
+          # Fetch only the latest commit:
+          fetch-depth: 1
+
+          # Specify whether to download Git-LFS files:
+          lfs: false
+        timeout-minutes: 10
+
+      # Checkout the target stdlib repository:
+      - name: 'Checkout stdlib-js/stdlib'
+        # Pin action to full length commit SHA
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # Specify repository to checkout:
+          repository: 'stdlib-js/stdlib'
+
+          # Branch to checkout:
+          ref: 'develop'
+
+          # Relative path under $GITHUB_WORKSPACE to place the repository:
+          path: '_stdlib'
+
+          # Fetch full commit history (needed for git blame ages):
+          fetch-depth: 0
+
+          # Omit historical blobs initially:
+          filter: 'blob:none'
+
+          # Do not persist credentials in git config:
+          persist-credentials: false
+
+          # Specify whether to download Git-LFS files:
+          lfs: false
+        timeout-minutes: 10
+
+      # Setup Node.js environment:
+      - name: 'Setup Node.js'
+        # Pin action to full length commit SHA
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          # Specify Node.js version:
+          node-version: '20'
+        timeout-minutes: 5
+
+      # Install project dependencies:
+      - name: 'Install dependencies'
+        run: npm ci --ignore-scripts
+        timeout-minutes: 5
+
+      # Extract annotation data into static JSON:
+      - name: 'Extract annotations'
+        run: |
+          node ./bin/extract --root ./_stdlib --out ./public/data/annotations.json
+        timeout-minutes: 15
+
+      # Append a cache-busting query string to static assets (browsers may cache files for several minutes):
+      - name: 'Version static assets'
+        run: |
+          VERSION="${GITHUB_RUN_ID}"
+          sed -i -E "s#(\./(css|js)/[^\"?]+\.(css|js))\"#\1?v=${VERSION}\"#g" public/index.html
+          sed -i "s#'\./data/annotations\.json'#'./data/annotations.json?v=${VERSION}'#" public/js/app.js
+          grep -q "app.js?v=${VERSION}" public/index.html
+          grep -q "annotations.json?v=${VERSION}" public/js/app.js
+        timeout-minutes: 5
+
+      # Setup the GitHub Pages environment:
+      - name: 'Setup Pages'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        timeout-minutes: 5
+
+      # Upload the artifact:
+      - name: 'Upload artifact'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          # Path to upload:
+          path: './public'
+        timeout-minutes: 5
+
+  # Define a job for deploying the uploaded dashboard (a separate job ensures that the uploaded artifact is available before deploying):
+  deploy:
+    # Define a display name:
+    name: 'Deploy to GitHub Pages'
+
+    # Wait for the uploaded artifact:
+    needs: extract
+
+    # Define the type of virtual host machine:
+    runs-on: ubuntu-latest
+
+    # Define environment:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    # Define the sequence of job steps...
+    steps:
+      # Deploy to GitHub Pages:
+      - name: 'Deploy to GitHub Pages'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        timeout-minutes: 10

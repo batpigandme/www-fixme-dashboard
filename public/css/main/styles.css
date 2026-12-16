@@ -1,0 +1,702 @@
+/*
+* @license Apache-2.0
+*
+* Copyright (c) 2026 The Stdlib Authors.
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*    http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+
+/*
+* Themes (aligned with stdlib-js/www).
+*
+* The search icon is `search` from Google Material Icons, Copyright Google LLC, licensed under the Apache License, Version 2.0 (https://github.com/google/material-design-icons).
+*/
+
+html[data-theme="light"] {
+	--background-color: #ffffff;
+	--text-color: #000000;
+	--muted-color: #606060;
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23606060'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+	--link-color: #4078c0;
+	--border-color: #eeeeee;
+	--input-border-color: #dddddd;
+	--accent-color: #009cd7;
+	--shadow-color: #ced4da;
+	--highlight-color: #fff8c5;
+	--pre-background-color: #f8f8f8;
+	--code-color: #24292f;            /* charcoal */
+	--code-comment-color: #727272;    /* grey */
+	--code-var-color: #aa5d00;        /* orange */
+	--code-builtin-color: #de0801;    /* red */
+	--code-attribute-color: #aa5d00;  /* yellow */
+	--code-string-color: #008500;     /* green */
+	--code-title-color: #2574a9;      /* blue */
+	--code-keyword-color: #a101f1;    /* purple */
+	--fixme-color: #dd0000;
+	--todo-color: #0077b6;
+	--optimize-color: #008500;
+	color-scheme: light;
+}
+
+html[data-theme="dark"] {
+	--background-color: #222426;
+	--text-color: #f5f7f7;
+	--muted-color: #b5b5b5;
+	--search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%23b5b5b5'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+	--link-color: #00abe7;
+	--border-color: #3a3d42;
+	--input-border-color: #555960;
+	--accent-color: #00aeef;
+	--shadow-color: #1a1a1a;
+	--highlight-color: rgba(255, 215, 0, 0.12);
+	--pre-background-color: #373a49;
+	--code-color: #f8f8f2;            /* vanilla */
+	--code-comment-color: #d4d0ab;    /* tan */
+	--code-var-color: #ffa07a;        /* salmon */
+	--code-builtin-color: #f5ab35;    /* orange */
+	--code-attribute-color: #ffd700;  /* yellow */
+	--code-string-color: #abe338;     /* green */
+	--code-title-color: #00e0e0;      /* cyan */
+	--code-keyword-color: #dcc6e0;    /* purple */
+	--fixme-color: #ffa07a;
+	--todo-color: #00aeef;
+	--optimize-color: #abe338;
+	color-scheme: dark;
+}
+
+/*
+* Base.
+*/
+
+* {
+	box-sizing: border-box;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+body {
+	margin: 0;
+	background-color: var(--background-color);
+	color: var(--text-color);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+a {
+	color: var(--link-color);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 2px;
+}
+
+h1 {
+	margin: 0 0 1.5rem;
+	font-size: 1.75em;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+/*
+* Navigation.
+*/
+
+.top-nav {
+	box-shadow: 0 -5px 15px var(--shadow-color);
+}
+
+.top-nav-inner,
+.main,
+.bottom-nav {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 0 1.5rem;
+}
+
+.top-nav-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 64px;
+}
+
+.brand {
+	display: flex;
+}
+
+.top-nav-links,
+.bottom-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	color: var(--muted-color);
+}
+
+.top-nav-links a,
+.bottom-nav a {
+	color: inherit;
+}
+
+.source-link,
+.theme-toggle {
+	display: flex;
+	align-items: center;
+}
+
+.source-link:hover,
+.theme-toggle:hover {
+	color: var(--text-color);
+}
+
+.source-link svg,
+.theme-toggle svg {
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+/* Show only the icon for the theme choice, which `js/theme.js` sets before the page renders: */
+.theme-toggle svg {
+	display: none;
+}
+
+html[data-theme-choice="auto"] .theme-toggle .icon-system,
+html[data-theme-choice="light"] .theme-toggle .icon-light,
+html[data-theme-choice="dark"] .theme-toggle .icon-dark {
+	display: block;
+}
+
+.main {
+	padding-top: 2.5rem;
+}
+
+.bottom-nav {
+	justify-content: center;
+	padding-top: 3rem;
+	padding-bottom: 2.5rem;
+	font-size: 0.85rem;
+}
+
+.bottom-nav a {
+	text-decoration: underline;
+}
+
+/*
+* Tags and filters.
+*/
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin-bottom: 1rem;
+
+	/* Reserve the height of a row of tags (line height, padding, and border), as tags are only added once the data loads, so that the page does not shift down when they appear: */
+	min-height: calc(1.5em + 0.5rem + 2px);
+}
+
+.tag {
+	padding: 0.25rem 0;
+	border-bottom: 2px solid transparent;
+	color: var(--muted-color);
+}
+
+.tag:hover,
+.tag[aria-pressed="true"] {
+	color: var(--text-color);
+}
+
+.tag[aria-pressed="true"] {
+	border-bottom-color: var(--accent-color);
+}
+
+.count {
+	margin-left: 0.4rem;
+	font-size: 0.75em;
+	color: var(--muted-color);
+}
+
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.filters input,
+.filters select,
+.filters .dropdown-button {
+	min-width: 0;
+	height: 2.25rem;
+	padding: 0 0.6rem;
+	border: 1px solid var(--input-border-color);
+	border-radius: 3px;
+	background-color: var(--background-color);
+	font-size: 0.9rem;
+}
+
+.filters input {
+	flex: 1 1 10rem;
+	padding-left: 2.1rem;
+	background-image: var(--search-icon);
+	background-repeat: no-repeat;
+	background-position: left 0.65rem center;
+}
+
+.filters .dropdown {
+	flex: 0 1 8.5rem;
+	min-width: 0;
+}
+
+/* Draw a select element like the button which replaces it (see below), so that the page does not shift when the button appears: */
+.filters select,
+.filters .dropdown-button {
+	width: 100%;
+	padding-right: 0.75rem;
+}
+
+.filters select {
+	appearance: none;
+}
+
+/*
+* Dropdowns (see `js/dropdown.js`).
+*/
+
+.dropdown {
+	position: relative;
+}
+
+.dropdown.enhanced select {
+	display: none;
+}
+
+.dropdown-button {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+.dropdown-label {
+	flex: 1;
+	overflow: hidden;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dropdown .caret {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: currentColor;
+}
+
+.dropdown-list {
+	position: absolute;
+	z-index: 1;
+	top: calc(100% + 0.35rem);
+	left: 0;
+	min-width: 100%;
+	max-height: 18rem;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0.3rem 0;
+	border: 1px solid var(--input-border-color);
+	border-radius: 3px;
+	background-color: var(--background-color);
+	box-shadow: 0 4px 12px var(--shadow-color);
+	color: var(--text-color);
+	font-size: 0.9rem;
+	list-style: none;
+}
+
+/* The highlighted option shows the keyboard position, so the list box needs no outline: */
+.dropdown-list:focus {
+	outline: none;
+}
+
+.dropdown-option {
+	padding: 0.45rem 0.9rem;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.dropdown-option:hover,
+.dropdown-option.active {
+	background-color: var(--pre-background-color);
+}
+
+.dropdown-option[aria-selected="true"] {
+	color: var(--accent-color);
+}
+
+/*
+* Annotations.
+*/
+
+.annotations {
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.annotation {
+	display: grid;
+	grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+	gap: 0.15rem 1rem;
+	padding: 0.8rem 0;
+	border-bottom: 1px solid var(--border-color);
+	cursor: pointer;
+}
+
+.label {
+	position: relative;
+	justify-self: start;
+	align-self: start;
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.5rem;
+}
+
+/* Place the arrow in the page margin in order to keep tags aligned with the rest of the page: */
+.label::before {
+	content: "";
+	position: absolute;
+	top: 0.5rem;
+	left: -0.8rem;
+	border-top: 0.25rem solid transparent;
+	border-bottom: 0.25rem solid transparent;
+	border-left: 0.35rem solid var(--muted-color);
+	opacity: 0.5;
+}
+
+.label[aria-expanded="true"]::before {
+	transform: rotate(90deg);
+}
+
+.annotation:hover .label::before,
+.label[aria-expanded="true"]::before {
+	opacity: 1;
+}
+
+.label-fixme {
+	color: var(--fixme-color);
+}
+
+.label-todo {
+	color: var(--todo-color);
+}
+
+.label-optimize {
+	color: var(--optimize-color);
+}
+
+.text,
+.location,
+.location-count {
+	grid-column: 2;
+	overflow-wrap: anywhere;
+}
+
+code.text,
+.location {
+	font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+	font-size: 0.8rem;
+}
+
+/* Limit the clickable area of a link to its text: */
+.location {
+	justify-self: start;
+}
+
+code.text {
+	line-height: 1.5rem;
+}
+
+.text.is-empty,
+.location-count {
+	color: var(--muted-color);
+}
+
+.location-count {
+	font-size: 0.85rem;
+}
+
+/*
+* Locations of repeated annotations.
+*/
+
+.group-items {
+	grid-column: 1 / -1;
+	margin: 0.5rem 0 0;
+	padding: 0 0 0 6.5rem;
+	list-style: none;
+	cursor: auto;
+}
+
+.group-item {
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: 0.35rem 0;
+	border-bottom: none;
+}
+
+/* Place the button (and its arrow) in the gap to the left of the location, sized so that its focus outline remains visible: */
+.group-item .label {
+	grid-column: 1;
+	grid-row: 1;
+	width: 1rem;
+	height: 1.5rem;
+	margin-left: -1rem;
+}
+
+.group-item .label::before {
+	left: 0.2rem;
+}
+
+.group-item .location {
+	grid-column: 1;
+	grid-row: 1;
+	line-height: 1.5rem;
+}
+
+.group-item .age {
+	grid-column: 2;
+}
+
+.age {
+	grid-column: 3;
+	grid-row: 1;
+	justify-self: end;
+	align-self: start;
+	color: var(--muted-color);
+	font-size: 0.85rem;
+	line-height: 1.5rem;
+}
+
+.context {
+	grid-column: 1 / -1;
+	min-width: 0;
+	cursor: auto;
+}
+
+.context pre {
+	margin: 0.6rem 0 0;
+	padding: 0.6rem 0;
+	border-radius: 3px;
+	background-color: var(--pre-background-color);
+	color: var(--code-color);
+	overflow-x: auto;
+	font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+	font-size: 0.8rem;
+	line-height: 1.5;
+	tab-size: 4;
+}
+
+.context p {
+	margin: 0.4rem 0 0;
+	color: var(--muted-color);
+	font-size: 0.85rem;
+}
+
+.context code {
+	display: inline-block;
+	min-width: 100%;
+	font: inherit;
+}
+
+.line {
+	display: block;
+	padding-right: 1rem;
+}
+
+.line::before {
+	content: attr(data-line);
+	display: inline-block;
+	width: 3.5rem;
+	margin-right: 1rem;
+	color: var(--muted-color);
+	text-align: right;
+}
+
+.line.is-annotated {
+	background-color: var(--highlight-color);
+}
+
+/*
+* Syntax highlighting (aligned with stdlib-js/www).
+*/
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+
+.hljs-comment,
+.hljs-quote {
+	color: var(--code-comment-color);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: var(--code-var-color);
+}
+
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-number,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: var(--code-builtin-color);
+}
+
+.hljs-attribute {
+	color: var(--code-attribute-color);
+}
+
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: var(--code-string-color);
+}
+
+.hljs-title,
+.hljs-section {
+	color: var(--code-title-color);
+}
+
+.hljs-keyword,
+.hljs-selector-tag {
+	color: var(--code-keyword-color);
+}
+
+.message {
+	padding: 3rem 0;
+	color: var(--muted-color);
+	text-align: center;
+}
+
+.pagination {
+	display: flex;
+	justify-content: center;
+	gap: 1.5rem;
+	padding-top: 1.5rem;
+	color: var(--muted-color);
+	font-size: 0.9rem;
+}
+
+.pagination button {
+	color: var(--link-color);
+}
+
+@media only screen and (max-width: 40em) {
+	.top-nav-inner,
+	.main,
+	.bottom-nav {
+		padding-right: 1rem;
+		padding-left: 1rem;
+	}
+
+	.main {
+		padding-top: 1.75rem;
+	}
+
+	.filters input {
+		flex-basis: 100%;
+	}
+
+	/* Place the area filter on its own row, and the age and sort filters side by side below it: */
+	.filters .dropdown {
+		flex: 1 1 0;
+	}
+
+	.filters .dropdown[data-for="filter-area"] {
+		flex-basis: 100%;
+	}
+
+	.annotation {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.text,
+	.location,
+	.location-count {
+		grid-column: 1 / -1;
+	}
+
+	.age {
+		grid-column: 2;
+	}
+
+	.tags {
+		gap: 0.25rem 1rem;
+	}
+
+	.count {
+		margin-left: 0.25rem;
+	}
+
+	.group-items {
+		padding-left: 1rem;
+	}
+}

@@ -1,0 +1,50 @@
+{
+  "private": true,
+  "name": "www-fixme-dashboard",
+  "version": "0.0.0",
+  "description": "Dashboard for source code annotations in stdlib.",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "The Stdlib Authors",
+    "url": "https://github.com/stdlib-js/www-fixme-dashboard/graphs/contributors"
+  },
+  "contributors": [
+    {
+      "name": "The Stdlib Authors",
+      "url": "https://github.com/stdlib-js/www-fixme-dashboard/graphs/contributors"
+    }
+  ],
+  "scripts": {
+    "extract": "make extract",
+    "serve": "make serve",
+    "clean": "make clean"
+  },
+  "main": "",
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/stdlib-js/www-fixme-dashboard.git"
+  },
+  "homepage": "https://github.com/stdlib-js/www-fixme-dashboard",
+  "keywords": [
+    "stdlib",
+    "stdlib-js",
+    "stdlib.js",
+    "js-stdlib",
+    "stdlibjs",
+    "www",
+    "dashboard",
+    "todo",
+    "fixme",
+    "optimize",
+    "annotations"
+  ],
+  "bugs": {
+    "url": "https://github.com/stdlib-js/www-fixme-dashboard/issues"
+  },
+  "dependencies": {
+    "highlight.js": "11.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
