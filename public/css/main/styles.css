@@ -713,3 +713,23 @@ code.text {
 		padding-left: 1rem;
 	}
 }
+
+/*
+* Forced colors (e.g., Windows Contrast Themes).
+*/
+
+/* The browser replaces author colors with system colors, which would underline every tag alike and remove the annotated line's highlight, so restate both in system colors: */
+@media (forced-colors: active) {
+	.tag {
+		border-bottom-color: Canvas;
+	}
+
+	.tag[aria-pressed="true"] {
+		border-bottom-color: Highlight;
+	}
+
+	.line.is-annotated {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
