@@ -31,8 +31,9 @@ html[data-theme="light"] {
 	--border-color: #eeeeee;
 	--input-border-color: #8f8f8f;
 	--accent-color: #009cd7;
+	--accent-text-color: #0077b6;
 	--shadow-color: #ced4da;
-	--highlight-color: #fff8c5;
+	--highlight-color: #fffad6;
 	--highlight-mark-color: #9a6700;
 	--pre-background-color: #f8f8f8;
 	--code-color: #24292f;            /* charcoal */
@@ -58,8 +59,9 @@ html[data-theme="dark"] {
 	--border-color: #3a3d42;
 	--input-border-color: #7a7f87;
 	--accent-color: #00aeef;
+	--accent-text-color: #33bfff;
 	--shadow-color: #1a1a1a;
-	--highlight-color: rgba(255, 215, 0, 0.12);
+	--highlight-color: rgba(255, 215, 0, 0.07);
 	--highlight-mark-color: #ffd700;
 	--pre-background-color: #373a49;
 	--code-color: #f8f8f2;            /* vanilla */
@@ -376,8 +378,9 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	background-color: var(--pre-background-color);
 }
 
+/* Use a separate accent for text, as the accent used for outlines and underlines is too light to be read as text: */
 .dropdown-option[aria-selected="true"] {
-	color: var(--accent-color);
+	color: var(--accent-text-color);
 }
 
 /*
