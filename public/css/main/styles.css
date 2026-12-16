@@ -293,9 +293,10 @@ html[data-theme-choice="dark"] .theme-toggle .icon-dark {
 	background-position: left 0.65rem center;
 }
 
+/* Size each dropdown to its label, so that a long value or increased text spacing is not cut off, but no narrower than its usual width: */
 .filters .dropdown {
-	flex: 0 1 8.5rem;
-	min-width: 0;
+	flex: 0 1 auto;
+	min-width: 8.5rem;
 }
 
 /* Draw a select element like the button which replaces it (see below), so that the page does not shift when the button appears: */
