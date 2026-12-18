@@ -147,7 +147,8 @@
 			msg += ( state.filtered.length === 1 ) ? ' in 1 result' : ' in ' + state.filtered.length.toLocaleString( 'en-US' ) + ' results';
 		}
 		if ( max > 1 ) {
-			msg += ', showing results ' + range;
+			// Spell out the range, as screen readers may read a dash literally:
+			msg += ', showing results ' + range.replace( '–', ' to ' );
 		}
 
 		// Announce the matching annotations and the current page to screen readers, rather than the list itself:
